@@ -5,7 +5,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -o GuardianBuddy1800_1871.zip -x '.github/*'
+      - run: unzip -o GuardianBuddy1800_officer_squad.zip -x '.github/*'
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: '17' }
       - uses: gradle/actions/setup-gradle@v4
