@@ -7,7 +7,9 @@ build:
 runs-on: ubuntu-latest
 steps:
 - uses: actions/checkout@v4
-  - run: unzip -o "Guardian Buddy1871.zip" -x '.github/*'
+
+  - name: Extract mod
+    run: unzip -o "Guardian Buddy1871.zip" -x '.github/*'
 
   - uses: actions/setup-java@v4
     with:
@@ -19,8 +21,24 @@ steps:
       gradle-version: '8.8'
 
   - name: Fix Squad.java
+    shell: bash
     run: |
-      sed -i 's/if (!(g.getOwner() instanceof LivingEntity o)) return false;/LivingEntity o = g.getOwner();\n        if (o == null) return false;/' src/main/java/com/guardianbuddy/Squad.java
+      python3 - <<'PY'
+      from pathlib import Path
+
+      p = Path("src/main/java/com/guardianbuddy/Squad.java")
+      if not p.exists():
+          raise SystemExit("Squad.java not found")
+
+      s = p.read_text()
+      old = "if (!(g.getOwner() instanceof LivingEntity o)) return false;"
+      new = "LivingEntity o = g.getOwner();\n        if (o == null) return false;"
+
+      if old not in s:
+          raise SystemExit("Expected code not found in Squad.java")
+
+      p.write_text(s.replace(old, new, 1))
+      PY
 
   - name: Build with Gradle
     run: gradle build
