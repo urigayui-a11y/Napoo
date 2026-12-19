@@ -1,15 +1,31 @@
 name: build
+
 on: [push, workflow_dispatch]
+
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - run: unzip -o "Guardian Buddy1871.zip" -x '.github/*'
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: '17' }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: '8.8' }
-      - run: gradle build
-      - uses: actions/upload-artifact@v4
-        with: { name: mod-jar, path: build/libs/*.jar }
+build:
+runs-on: ubuntu-latest
+steps:
+- uses: actions/checkout@v4
+  - run: unzip -o "Guardian Buddy1871.zip" -x '.github/*'
+
+  - uses: actions/setup-java@v4
+    with:
+      distribution: temurin
+      java-version: '17'
+
+  - uses: gradle/actions/setup-gradle@v4
+    with:
+      gradle-version: '8.8'
+
+  - name: Fix Squad.java
+    run: |
+      sed -i 's/if (!(g.getOwner() instanceof LivingEntity o)) return false;/LivingEntity o = g.getOwner();\n        if (o == null) return false;/' src/main/java/com/guardianbuddy/Squad.java
+
+  - name: Build with Gradle
+    run: gradle build
+
+  - uses: actions/upload-artifact@v4
+    with:
+      name: mod-jar
+      path: build/libs/*.jar
