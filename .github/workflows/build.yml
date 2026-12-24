@@ -9,7 +9,7 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Extract mod
-        run: unzip -o "Guardian Buddy1871.zip" -x '.github/*'
+        run: unzip -o "Guardian BuddySiam.zip" -x '.github/*'
 
       - uses: actions/setup-java@v4
         with:
